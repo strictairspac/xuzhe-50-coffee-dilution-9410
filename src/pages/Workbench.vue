@@ -7,6 +7,7 @@ import FieldInput from '../components/FieldInput.vue'
 import ResultPanel from '../components/ResultPanel.vue'
 import ScenarioPicker from '../components/ScenarioPicker.vue'
 import SectionHead from '../components/SectionHead.vue'
+import WeighingPanel from '../components/WeighingPanel.vue'
 
 const app = useWorkspace()
 const scenarioIndex = ref(0)
@@ -14,6 +15,7 @@ const values = ref({ ...scenarios[0].values })
 const excluded = ref<string[]>([])
 const error = ref('')
 const run = computed(() => app.state.runs[0])
+const selectedItems = computed(() => app.state.items.filter(item => !excluded.value.includes(item.id)))
 function choose(index: number) {
   scenarioIndex.value = index
   values.value = { ...scenarios[index].values }
@@ -23,7 +25,7 @@ function toggle(id: string) {
   excluded.value = excluded.value.includes(id) ? excluded.value.filter(value => value !== id) : [...excluded.value, id]
 }
 function submit() {
-  const selected = app.state.items.filter(item => !excluded.value.includes(item.id)).map(item => item.id)
+  const selected = selectedItems.value.map(item => item.id)
   error.value = workspace.run(values.value, scenarios[scenarioIndex.value].name, selected)
 }
 </script>
@@ -49,5 +51,6 @@ function submit() {
       <ResultPanel v-if="run" :result="run.result" />
       <section v-else class="panel"><h2>等待演算</h2><p>{{ meta.method }}</p></section>
     </div>
+    <WeighingPanel class="work-weighing" :items="selectedItems" :parameters="values" />
   </main>
 </template>
